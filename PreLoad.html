@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preloader</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html,
+        body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #f1f1f1;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* ── Loader Container ── */
+        .loader-container {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 999;
+            pointer-events: none;
+        }
+
+        /* ── Panels ── */
+        .panel {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50.5%;
+            background-color: #141516;
+            z-index: 100;
+            overflow: hidden;
+        }
+
+        .panel-top {
+            top: 0;
+        }
+
+        .panel-bottom {
+            bottom: 0;
+        }
+
+        .panel-svg {
+            position: absolute;
+            width: 100%;
+            height: 150px;
+            fill: #141516;
+        }
+
+        .panel-top .panel-svg {
+            bottom: -149px;
+        }
+
+        .panel-bottom .panel-svg {
+            top: -149px;
+            transform: scaleY(-1);
+        }
+
+        /* ── Loader Content ── */
+        .loader-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 101;
+            color: white;
+            width: 100%;
+            text-align: center;
+        }
+
+        .loader-text {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .dot {
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        /* ── Post-Loader: Demo Hero ── */
+        .hero {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            transform: scale(0.95);
+            background: #f1f1f1;
+            z-index: 1;
+            gap: 16px;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .hero h1 {
+            font-size: clamp(2rem, 7vw, 5.5rem);
+            font-weight: 700;
+            letter-spacing: -0.04em;
+            color: #141516;
+            line-height: 1.05;
+        }
+
+        .hero p {
+            font-size: clamp(0.9rem, 2vw, 1.2rem);
+            font-weight: 300;
+            color: #777;
+            max-width: 480px;
+            line-height: 1.6;
+        }
+
+        .hero-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: #141516;
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 500;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 8px 18px;
+            border-radius: 100px;
+            margin-bottom: 8px;
+        }
+
+        .badge-dot {
+            width: 6px;
+            height: 6px;
+            background: #FDE047;
+            border-radius: 50%;
+            animation: blink 1.4s ease-in-out infinite;
+        }
+
+        @keyframes blink {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.2;
+            }
+        }
+
+        .replay-btn {
+            margin-top: 24px;
+            padding: 12px 28px;
+            background: transparent;
+            border: 1.5px solid #141516;
+            color: #141516;
+            font-family: 'Inter', sans-serif;
+            font-size: 0.85rem;
+            font-weight: 500;
+            letter-spacing: 0.04em;
+            border-radius: 100px;
+            cursor: pointer;
+            transition: background 0.25s, color 0.25s;
+        }
+
+        .replay-btn:hover {
+            background: #141516;
+            color: #fff;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- ── Loader ── -->
+    <div class="loader-container" id="loader">
+        <div class="panel panel-top" id="topPanel">
+            <svg class="panel-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="topPath" d="M 0 0 Q 50 0 100 0 V 100 H 0 Z" />
+            </svg>
+        </div>
+        <div class="panel panel-bottom" id="bottomPanel">
+            <svg class="panel-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="bottomPath" d="M 0 0 Q 50 0 100 0 V 100 H 0 Z" />
+            </svg>
+        </div>
+        <div class="loader-content" id="loaderContent">
+            <div class="loader-text">
+                <span class="dot" id="loaderDot"></span>
+                <span id="word">Hello</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── Hero (revealed after loader) ── -->
+    <div class="hero" id="hero">
+        <div class="hero-badge"><span class="badge-dot"></span> Preloader Ready</div>
+        <h1>Your Page<br>Starts Here.</h1>
+        <p>The preloader has finished. This is where your hero content lives — replace with anything you need.</p>
+        <button class="replay-btn" id="replayBtn">↺ Replay Animation</button>
+    </div>
+
+    <script>
+        const words = ["Hello", "Hola", "Bonjour", "Hallo", "Ciao", "नमस्ते", "Namaste", "Annyeong"];
+        const wordEl = document.getElementById('word');
+        const topPanel = document.getElementById('topPanel');
+        const botPanel = document.getElementById('bottomPanel');
+        const topPath = document.getElementById('topPath');
+        const botPath = document.getElementById('bottomPath');
+        const content = document.getElementById('loaderContent');
+        const hero = document.getElementById('hero');
+
+        function runLoader() {
+            // Reset state for replay
+            gsap.set(topPanel, { yPercent: 0 });
+            gsap.set(botPanel, { yPercent: 0 });
+            gsap.set(topPath, { attr: { d: "M 0 0 Q 50 0 100 0 V 100 H 0 Z" } });
+            gsap.set(botPath, { attr: { d: "M 0 0 Q 50 0 100 0 V 100 H 0 Z" } });
+            gsap.set(content, { opacity: 1, scale: 1 });
+            gsap.set(hero, { opacity: 0, scale: 0.95 });
+            wordEl.textContent = words[0];
+
+            const tl = gsap.timeline();
+
+            // 1. Cycle greeting words
+            words.forEach((word, i) => {
+                tl.to(wordEl, {
+                    duration: 0.25,
+                    onStart: () => { wordEl.textContent = word; },
+                    delay: i === 0 ? 0.5 : 0.12
+                });
+            });
+
+            // 2. Fade out loader text
+            tl.to(content, {
+                opacity: 0,
+                scale: 0.9,
+                duration: 0.5,
+                ease: "power3.in",
+                delay: 0.2
+            })
+
+                // 3. Bulge SVG curves inward
+                .to([topPath, botPath], {
+                    duration: 0.6,
+                    attr: { d: "M 0 0 Q 50 100 100 0 V 100 H 0 Z" },
+                    ease: "power2.in"
+                }, "-=0.1")
+
+                // 4. Split panels apart
+                .to(topPanel, { yPercent: -100, duration: 1.2, ease: "power4.inOut" }, "-=0.2")
+                .to(botPanel, { yPercent: 100, duration: 1.2, ease: "power4.inOut" }, "<")
+
+                // 5. Reveal hero
+                .to(hero, { opacity: 1, scale: 1, duration: 1.4, ease: "power3.out" }, "-=0.8");
+        }
+
+        // Replay button
+        document.getElementById('replayBtn').addEventListener('click', runLoader);
+
+        // Run on load
+        window.addEventListener('load', () => {
+            setTimeout(runLoader, 100);
+        });
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Start Up Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap');
+
+        /* Hide scrollbar completely across all browsers */
+        html,
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #f1f1f1;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            scrollbar-width: none;
+            -ms-overflow-style: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Background Animation Layer */
+        #bg-lines-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            pointer-events: none;
+            opacity: 0.4;
+        }
+
+        .bg-line {
+            stroke: #cbd5e1;
+            /* slate-300 */
+            stroke-width: 1;
+        }
+
+        .bg-pulse {
+            stroke: #94a3b8;
+            /* slate-400 */
+            stroke-width: 2;
+            stroke-linecap: round;
+        }
+
+        /* Custom Cursor */
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            .cursor-dot {
+                display: block;
+            }
+        }
+
+        /* Hero Content */
+        .hero-section {
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            padding: 0 5%;
+            opacity: 1;
+            transform: scale(1);
+        }
+
+        .nav-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 0;
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        #about-view .nav-container {
+            padding: 40px 5%;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* Magnetic Wrap */
+        .magnetic-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 30px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-link,
+        .logo-link,
+        .sidebar-link-target {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            transition: color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-dot {
+            position: absolute;
+            bottom: -15px;
+            width: 6px;
+            height: 6px;
+            background-color: #141516;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+        }
+
+        .sidebar .nav-dot {
+            background-color: white;
+            bottom: -10px;
+            width: 8px;
+            height: 8px;
+        }
+
+        .magnetic-wrap:hover .nav-dot {
+            transform: scale(1);
+        }
+
+        /* Menu Bubble */
+        .bubble-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 150;
+            transform: scale(0);
+            visibility: hidden;
+        }
+
+        .menu-bubble {
+            width: 60px;
+            height: 60px;
+            background-color: #141516;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            pointer-events: none;
+            transition: background-color 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .menu-bubble {
+                width: 80px;
+                height: 80px;
+                gap: 6px;
+            }
+        }
+
+        .magnetic-wrap:hover .menu-bubble,
+        .magnetic-wrap:active .menu-bubble {
+            background-color: #FDE047;
+        }
+
+        .menu-line {
+            width: 24px;
+            height: 2px;
+            background-color: white;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .menu-line {
+                width: 30px;
+            }
+        }
+
+        .magnetic-wrap:hover .menu-line,
+        .magnetic-wrap:active .menu-line {
+            background-color: #141516;
+        }
+
+        /* Sidebar Panel */
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background-color: #141516;
+            z-index: 140;
+            transform: translateX(100%);
+            padding: 80px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .sidebar-link-target {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 300;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 139;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        /* Typography */
+        .title-large {
+            font-size: clamp(3rem, 10vw, 8rem);
+            line-height: 1.1;
+            font-weight: 700;
+            letter-spacing: -0.04em;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        /* Infinite Marquee */
+        @keyframes marqueeLeftToRight {
+            0% {
+                transform: translateX(-50%);
+            }
+
+            100% {
+                transform: translateX(0%);
+            }
+        }
+
+        .animate-marquee-ltr {
+            display: flex;
+            width: max-content;
+            animation: marqueeLeftToRight 25s linear infinite;
+        }
+
+        /* Marker Animation */
+        .marker-line {
+            stroke-dasharray: 500;
+            stroke-dashoffset: 500;
+        }
+
+        /* Network Animation Styles */
+        .network-node {
+            transition: transform 0.3s ease;
+        }
+
+        .network-node:hover {
+            transform: translate(-50%, -50%) scale(1.15) !important;
+            z-index: 50;
+        }
+
+        @keyframes floatNode {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .node-inner {
+            animation: floatNode 3.5s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        @keyframes dashFlow {
+            from {
+                stroke-dashoffset: 12;
+            }
+
+            to {
+                stroke-dashoffset: 0;
+            }
+        }
+
+        .network-line {
+            animation: dashFlow 1s linear infinite;
+        }
+
+        /* ── Preloader Styles ── */
+        .preloader-container {
+            position: fixed;
+            inset: 0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9990;
+            pointer-events: none;
+        }
+
+        .preloader-panel {
+            position: absolute;
+            left: 0;
+            width: 100%;
+            height: 50.5%;
+            background-color: #141516;
+            z-index: 9991;
+            overflow: hidden;
+        }
+
+        .preloader-panel-top {
+            top: 0;
+        }
+
+        .preloader-panel-bottom {
+            bottom: 0;
+        }
+
+        .preloader-panel-svg {
+            position: absolute;
+            width: 100%;
+            height: 150px;
+            fill: #141516;
+        }
+
+        .preloader-panel-top .preloader-panel-svg {
+            bottom: -149px;
+        }
+
+        .preloader-panel-bottom .preloader-panel-svg {
+            top: -149px;
+            transform: scaleY(-1);
+        }
+
+        .preloader-content {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9992;
+            color: white;
+            width: 100%;
+            text-align: center;
+        }
+
+        .preloader-text {
+            font-size: clamp(2.5rem, 8vw, 5rem);
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            letter-spacing: -0.02em;
+        }
+
+        .preloader-dot {
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+            flex-shrink: 0;
+        }
+
+        .preloader-hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+
+<body class="text-gray-900">
+
+    <!-- ── Preloader ── -->
+    <div class="preloader-container" id="preloader">
+        <div class="preloader-panel preloader-panel-top" id="preloaderTopPanel">
+            <svg class="preloader-panel-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="preloaderTopPath" d="M 0 0 Q 50 0 100 0 V 100 H 0 Z" />
+            </svg>
+        </div>
+        <div class="preloader-panel preloader-panel-bottom" id="preloaderBottomPanel">
+            <svg class="preloader-panel-svg" viewBox="0 0 100 100" preserveAspectRatio="none">
+                <path id="preloaderBottomPath" d="M 0 0 Q 50 0 100 0 V 100 H 0 Z" />
+            </svg>
+        </div>
+        <div class="preloader-content" id="preloaderContent">
+            <div class="preloader-text">
+                <span class="preloader-dot" id="preloaderDot"></span>
+                <span id="preloaderWord"></span>
+            </div>
+        </div>
+    </div>
+    <script>
+        // Immediately hide preloader if not needed (prevents black flash)
+        (function () {
+            var navEntry = performance.getEntriesByType('navigation')[0];
+            var isReload = navEntry && navEntry.type === 'reload';
+            var isFirstVisit = !sessionStorage.getItem('preloaderPlayed');
+            if (!isReload && !isFirstVisit) {
+                document.getElementById('preloader').style.display = 'none';
+            }
+        })();
+    </script>
+
+    <!-- Background Lines Layer -->
+    <svg id="bg-lines-container"></svg>
+
+    <!-- Custom Cursor -->
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Floating Menu Bubble -->
+    <div class="bubble-container" id="bubbleContainer">
+        <div class="magnetic-wrap" id="menuToggle">
+            <div class="menu-bubble">
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar & Overlay -->
+    <div class="sidebar-overlay" id="overlay"></div>
+    <div class="sidebar" id="sidebar">
+        <div>
+            <div class="flex justify-between items-center mb-8">
+                <p class="text-xs uppercase tracking-widest text-gray-500">Menu</p>
+            </div>
+
+            <nav class="sidebar-nav">
+                <div class="magnetic-wrap">
+                    <a href="#" class="sidebar-link-target" style="text-decoration: none; color: inherit;">Work <span
+                            class="nav-dot"></span></a>
+                </div>
+                <div class="magnetic-wrap">
+                    <a href="About.html" class="sidebar-link-target"
+                        style="text-decoration: none; color: inherit;">About <span class="nav-dot"></span></a>
+                </div>
+                <div class="magnetic-wrap">
+                    <a href="Login.html" class="sidebar-link-target"
+                        style="text-decoration: none; color: inherit;">Contact <span class="nav-dot"></span></a>
+                </div>
+            </nav>
+        </div>
+        <div>
+            <p class="text-xs uppercase tracking-widest text-gray-500 mb-4">Socials</p>
+            <div class="flex gap-4 text-sm font-light">
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">LinkedIn</span>
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">Instagram</span>
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">Twitter</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div id="home-view" class="block">
+        <main class="hero-section" id="hero">
+            <header class="nav-container" id="mainHeader">
+                <div class="magnetic-wrap">
+                    <a href="index.html" class="logo-link" style="text-decoration: none; color: inherit;">
+                        <span class="font-bold tracking-tight">© Start Up</span>
+                    </a>
+                </div>
+                <nav class="nav-links hidden md:flex">
+                    <div class="magnetic-wrap">
+                        <a href="#" class="nav-link">Work <span class="nav-dot"></span></a>
+                    </div>
+                    <div class="magnetic-wrap">
+                        <a href="About.html" class="nav-link">About <span class="nav-dot"></span></a>
+                    </div>
+                    <div class="magnetic-wrap">
+                        <a href="Login.html" class="nav-link">Contact<span class="nav-dot"></span></a>
+                    </div>
+                </nav>
+                <div class="magnetic-wrap flex md:hidden" id="mobileMenuToggle">
+                    <a href="#" class="nav-link font-medium">Menu <span class="nav-dot"></span></a>
+                </div>
+            </header>
+
+            <div class="flex-grow flex flex-col justify-end relative pb-12 md:pb-20">
+                <div class="w-full">
+                    <div class="w-[100vw] relative left-1/2 -translate-x-1/2 overflow-hidden">
+                        <div class="animate-marquee-ltr flex whitespace-nowrap">
+                            <div class="flex shrink-0">
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                            </div>
+                            <div class="flex shrink-0">
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                                <h1
+                                    class="title-large tracking-tight text-gray-900 uppercase pr-8 md:pr-16 font-cinzel">
+                                    NEVER MISS</h1>
+                            </div>
+                        </div>
+                    </div>
+                    <p class="text-3xl md:text-3xl sm:text-6xl text-gray-500 mt-6 tracking-tight font-light">
+                        an important update in case that
+                        <span class="relative inline-block z-10 whitespace-nowrap">
+                            <span class="relative z-10 font-bold text-gray-900 font-cinzel">Matters To You</span>
+                            <svg class="absolute inset-0 w-[110%] h-[120%] -left-[5%] -top-[10%] -z-10"
+                                viewBox="0 0 300 100" preserveAspectRatio="none">
+                                <path class="marker-line" d="M10,15 Q150,5 290,20" fill="none" stroke="#FDE047"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M295,35 Q150,45 5,30" fill="none" stroke="#FDE047"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M15,55 Q150,45 285,60" fill="none" stroke="#FDE047"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M280,75 Q150,85 20,70" fill="none" stroke="#FDE047"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M25,95 Q150,85 295,90" fill="none" stroke="#FDE047"
+                                    stroke-width="25" stroke-linecap="round" />
+                            </svg>
+                        </span>
+                    </p>
+                </div>
+            </div>
+        </main>
+
+        <!-- Page 2 -->
+        <section class="min-h-[150vh] py-32 px-5 md:px-10 flex flex-col bg-[#f1f1f1]" id="page-2">
+            <div class="max-w-7xl w-full mx-auto">
+                <div class="mb-16 flex justify-center text-center">
+                    <h2 class="text-3xl md:text-5xl font-light text-gray-900 max-w-4xl leading-tight tracking-tight">
+                        <span class="font-bold font-cinzel">Startup</span> is a global network,
+                        <span class="relative inline-block z-10 whitespace-nowrap">
+                            <span class="relative z-10 font-bold text-gray-900">Uniting Companies</span>
+                            <svg class="absolute inset-0 w-[110%] h-[120%] -left-[5%] -top-[10%] -z-10"
+                                viewBox="0 0 300 100" preserveAspectRatio="none">
+                                <path class="marker-line" d="M10,15 Q150,5 290,20" fill="none" stroke="#4ADE80"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M295,35 Q150,45 5,30" fill="none" stroke="#4ADE80"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M15,55 Q150,45 285,60" fill="none" stroke="#4ADE80"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M280,75 Q150,85 20,70" fill="none" stroke="#4ADE80"
+                                    stroke-width="25" stroke-linecap="round" />
+                                <path class="marker-line" d="M25,95 Q150,85 295,90" fill="none" stroke="#4ADE80"
+                                    stroke-width="25" stroke-linecap="round" />
+                            </svg>
+                        </span>
+                        with seamless legal insights access worldwide.
+                    </h2>
+                </div>
+
+                <div id="network-container"
+                    class="relative w-full h-[800px] md:h-[800px] mt-10 overflow-hidden rounded-3xl">
+                    <div class="absolute inset-0 pointer-events-none"
+                        style="background: repeating-radial-gradient(circle at 50% 15%, transparent 0, transparent 40px, rgba(0,0,0,0.03) 40px, rgba(0,0,0,0.03) 42px);">
+                    </div>
+                    <svg id="network-svg" class="absolute inset-0 w-full h-full pointer-events-none"></svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 3 -->
+        <section class="bg-[#f1f1f1] relative text-gray-900" id="page-3">
+            <div class="sticky top-0 h-screen w-full flex flex-col items-center justify-center overflow-hidden">
+                <h2
+                    class="text-3xl md:text-5xl font-cinzel text-gray-900 tracking-tight uppercase absolute top-4 md:top-8 font-bold opacity-90 z-40">
+                    Our Solutions
+                </h2>
+
+                <div
+                    class="relative w-full max-w-[95vw] xl:max-w-[1400px] h-[82vh] md:h-[75vh] mt-12 md:mt-20 flex flex-col md:flex-row gap-3 sm:gap-4 md:gap-6 z-20">
+                    <div
+                        class="solution-box flex-1 border border-red-100 bg-gradient-to-br from-red-50 to-white rounded-xl p-4 sm:p-5 md:p-8 lg:p-10 flex flex-col justify-center shadow-[0_20px_40px_-15px_rgba(239,68,68,0.2)] overflow-hidden">
+                        <div
+                            class="text-red-500 font-mono text-[10px] md:text-xs tracking-widest border border-red-200 bg-white/60 px-2.5 py-1 md:px-3 rounded-full w-max mb-2 md:mb-5">
+                            .01</div>
+                        <h3
+                            class="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-1.5 md:mb-4 tracking-tight leading-none md:leading-tight">
+                            Unified Court Monitoring</h3>
+                        <p
+                            class="text-gray-600 font-light text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug md:leading-relaxed mb-1 md:mb-2">
+                            Track insolvency proceedings from multiple courts in one place.</p>
+                        <p
+                            class="text-gray-500 font-light text-[10px] sm:text-xs md:text-sm leading-snug md:leading-relaxed hidden sm:block">
+                            No more checking different portals or searching through endless PDFs.</p>
+                    </div>
+
+                    <div
+                        class="solution-box flex-1 border border-cyan-100 bg-gradient-to-br from-cyan-50 to-white rounded-xl p-4 sm:p-5 md:p-8 lg:p-10 flex flex-col justify-center shadow-[0_20px_40px_-15px_rgba(6,182,212,0.2)] overflow-hidden">
+                        <div
+                            class="text-cyan-500 font-mono text-[10px] md:text-xs tracking-widest border border-cyan-200 bg-white/60 px-2.5 py-1 md:px-3 rounded-full w-max mb-2 md:mb-5">
+                            .02</div>
+                        <h3
+                            class="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-1.5 md:mb-4 tracking-tight leading-none md:leading-tight">
+                            Structured Intelligence</h3>
+                        <p
+                            class="text-gray-600 font-light text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug md:leading-relaxed">
+                            Turn complex court orders into clear, organized case details — including company names, case
+                            numbers, and key developments.</p>
+                    </div>
+
+                    <div
+                        class="solution-box flex-1 border border-green-100 bg-gradient-to-br from-green-50 to-white rounded-xl p-4 sm:p-5 md:p-8 lg:p-10 flex flex-col justify-center shadow-[0_20px_40px_-15px_rgba(34,197,94,0.2)] overflow-hidden">
+                        <div
+                            class="text-green-500 font-mono text-[10px] md:text-xs tracking-widest border border-green-200 bg-white/60 px-2.5 py-1 md:px-3 rounded-full w-max mb-2 md:mb-5">
+                            .03</div>
+                        <h3
+                            class="text-lg sm:text-2xl md:text-3xl lg:text-4xl font-bold text-gray-900 mb-1.5 md:mb-4 tracking-tight leading-none md:leading-tight">
+                            Company Watchlists</h3>
+                        <p
+                            class="text-gray-600 font-light text-[11px] sm:text-xs md:text-sm lg:text-base leading-snug md:leading-relaxed">
+                            Follow the companies that matter to you and get notified when new court orders or
+                            proceedings appear.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Page 4 -->
+        <section
+            class="min-h-screen bg-[#f1f1f1] text-gray-900 flex flex-col justify-between px-5 md:px-10 pt-32 pb-10 relative overflow-hidden"
+            id="page-4">
+            <div
+                class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[80vw] h-[80vw] md:w-[40vw] md:h-[40vw] bg-blue-500/5 rounded-full blur-[100px] pointer-events-none">
+            </div>
+
+            <div class="flex-grow flex flex-col items-center justify-center text-center z-10 page-4-content">
+                <h2 class="text-5xl md:text-8xl font-cinzel font-bold mb-6 tracking-tight leading-none page-4-item">
+                    Ready To<br />Start?</h2>
+                <p class="text-gray-600 font-light text-lg md:text-xl max-w-2xl mb-12 page-4-item">Join the global
+                    network and get seamless access to structured legal intelligence today.</p>
+                <div class="magnetic-wrap page-4-item">
+                    <button onclick="window.location.href='Login.html'"
+                        class="px-8 py-4 bg-gray-900 text-white font-semibold rounded-full hover:bg-[#FDE047] hover:text-gray-900 transition-colors duration-300 flex items-center gap-3 shadow-xl">
+                        Get Started Now
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M5 12h14" />
+                            <path d="M12 5l7 7-7 7" />
+                        </svg>
+                    </button>
+                </div>
+            </div>
+
+            <div
+                class="w-full flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm border-t border-gray-300 pt-8 mt-12 page-4-footer z-10">
+                <p>© 2026 Start Up. All rights reserved.</p>
+                <div class="flex gap-6 mt-4 md:mt-0">
+                    <a href="#" class="hover:text-gray-900 transition-colors">Privacy Policy</a>
+                    <a href="#" class="hover:text-gray-900 transition-colors">Terms of Service</a>
+                </div>
+            </div>
+        </section>
+    </div>
+
+
+
+    <!-- Scripts -->
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+
+        // Standard Scroll Restorations
+        window.history.scrollRestoration = 'manual';
+        window.scrollTo(0, 0);
+
+        // Smooth Scroll
+        const lenis = new Lenis({
+            duration: 1.4,
+            easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+        gsap.ticker.lagSmoothing(0);
+
+        const hero = document.getElementById('hero');
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        const cursorDot = document.getElementById('cursorDot');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        // ── Preloader Logic ──
+        const preloaderWords = ["Hello", "Hola", "Bonjour", "Hallo", "Ciao", "नमस्ते", "Namaste", "Annyeong"];
+
+        function shouldShowPreloader() {
+            const navEntry = performance.getEntriesByType('navigation')[0];
+            const isReload = navEntry && navEntry.type === 'reload';
+            const isFirstVisit = !sessionStorage.getItem('preloaderPlayed');
+            return isReload || isFirstVisit;
+        }
+
+        function runPreloader(onComplete) {
+            const topPanel = document.getElementById('preloaderTopPanel');
+            const botPanel = document.getElementById('preloaderBottomPanel');
+            const topPath = document.getElementById('preloaderTopPath');
+            const botPath = document.getElementById('preloaderBottomPath');
+            const content = document.getElementById('preloaderContent');
+            const wordEl = document.getElementById('preloaderWord');
+
+            lenis.stop();
+            document.body.style.overflow = 'hidden';
+
+            const tl = gsap.timeline({
+                onComplete: () => {
+                    document.getElementById('preloader').style.display = 'none';
+                    document.body.style.overflow = '';
+                    lenis.start();
+                    if (onComplete) onComplete();
+                }
+            });
+
+            // Cycle greeting words
+            preloaderWords.forEach((word, i) => {
+                tl.to(wordEl, {
+                    duration: 0.25,
+                    onStart: () => { wordEl.textContent = word; },
+                    delay: i === 0 ? 0.5 : 0.12
+                });
+            });
+
+            // Fade out loader text
+            tl.to(content, {
+                opacity: 0, scale: 0.9, duration: 0.5, ease: "power3.in", delay: 0.2
+            })
+                // Bulge SVG curves
+                .to([topPath, botPath], {
+                    duration: 0.6, attr: { d: "M 0 0 Q 50 100 100 0 V 100 H 0 Z" }, ease: "power2.in"
+                }, "-=0.1")
+                // Split panels
+                .to(topPanel, { yPercent: -100, duration: 1.2, ease: "power4.inOut" }, "-=0.2")
+                .to(botPanel, { yPercent: 100, duration: 1.2, ease: "power4.inOut" }, "<");
+
+            sessionStorage.setItem('preloaderPlayed', 'true');
+        }
+
+        function skipPreloader() {
+            document.getElementById('preloader').style.display = 'none';
+            lenis.start();
+        }
+
+        function initBackgroundLines() {
+            const container = document.getElementById('bg-lines-container');
+            const lineCount = 12;
+            const pulseCountPerLine = 2;
+
+            for (let i = 0; i < lineCount; i++) {
+                const xPos = (i + 0.5) * (100 / lineCount);
+
+                const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                line.setAttribute('class', 'bg-line');
+                line.setAttribute('x1', `${xPos}%`);
+                line.setAttribute('y1', '0');
+                line.setAttribute('x2', `${xPos}%`);
+                line.setAttribute('y2', '100%');
+                line.setAttribute('opacity', 0.05 + Math.random() * 0.1);
+                container.appendChild(line);
+
+                for (let j = 0; j < pulseCountPerLine; j++) {
+                    const pulse = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                    pulse.setAttribute('class', 'bg-pulse');
+                    pulse.setAttribute('x1', `${xPos}%`);
+                    pulse.setAttribute('y1', '-10%');
+                    pulse.setAttribute('x2', `${xPos}%`);
+                    pulse.setAttribute('y2', '0%');
+                    pulse.setAttribute('opacity', 0);
+                    container.appendChild(pulse);
+
+                    const duration = 4 + Math.random() * 6;
+                    const delay = Math.random() * 10;
+
+                    gsap.to(pulse, {
+                        attr: { y1: '100%', y2: '110%' },
+                        opacity: 0.4,
+                        duration: duration,
+                        delay: delay,
+                        repeat: -1,
+                        ease: "none",
+                        onRepeat: () => {
+                            const length = 5 + Math.random() * 15;
+                            pulse.setAttribute('y2', `-${length}%`);
+                        }
+                    });
+                }
+            }
+        }
+
+        function initPageAnimations() {
+            gsap.timeline({ repeat: -1, yoyo: true, repeatDelay: 2 })
+                .to(".marker-line", { strokeDashoffset: 0, duration: 0.2, stagger: 0.1, ease: "power1.inOut" });
+
+            gsap.fromTo(hero,
+                { opacity: 0, y: 20 },
+                { opacity: 1, y: 0, duration: 1.2, ease: "power3.out" }
+            );
+        }
+
+        function initMagneticEffect() {
+            document.querySelectorAll('.magnetic-wrap').forEach((magnet) => {
+                const target = magnet.querySelector('.nav-link') || magnet.querySelector('.logo-link') ||
+                    magnet.querySelector('.menu-bubble') || magnet.querySelector('.sidebar-link-target');
+                if (!target) return;
+                magnet.addEventListener('mousemove', (e) => {
+                    const b = magnet.getBoundingClientRect();
+                    const x = (e.clientX - (b.left + b.width / 2)) * 0.35;
+                    const y = (e.clientY - (b.top + b.height / 2)) * 0.35;
+                    gsap.to(target, { x, y, duration: 0.4, ease: "power2.out" });
+                });
+                magnet.addEventListener('mouseleave', () => {
+                    gsap.to(target, { x: 0, y: 0, duration: 1.2, ease: "elastic.out(1.2, 0.4)" });
+                });
+                // Forward clicks to child <a> tags (since pointer-events:none blocks them)
+                const link = magnet.querySelector('a');
+                if (link && link.getAttribute('href') && link.getAttribute('href') !== '#') {
+                    magnet.addEventListener('click', () => {
+                        window.location.href = link.getAttribute('href');
+                    });
+                }
+            });
+        }
+
+        function initCustomCursor() {
+            if (!window.matchMedia("(pointer: fine)").matches) return;
+            let xTo = gsap.quickTo(cursorDot, "x", { duration: 0.8, ease: "elastic.out(1, 0.4)" }),
+                yTo = gsap.quickTo(cursorDot, "y", { duration: 0.8, ease: "elastic.out(1, 0.4)" });
+            window.addEventListener("mousemove", (e) => { xTo(e.clientX); yTo(e.clientY); });
+            document.querySelectorAll('a, button, .magnetic-wrap, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => gsap.to(cursorDot, { scale: 2.5, backgroundColor: "#FDE047", mixBlendMode: "normal", duration: 0.3 }));
+                el.addEventListener('mouseleave', () => gsap.to(cursorDot, { scale: 1, backgroundColor: "white", mixBlendMode: "difference", duration: 0.3 }));
+            });
+        }
+
+        function initNetworkAnimation() {
+            const networkData = [
+                { id: 0, x: 50, y: 15, isRoot: true, tier: 0 },
+                { id: 1, x: 25, y: 35, parents: [0], tier: 1 },
+                { id: 2, x: 50, y: 40, parents: [0], tier: 1 },
+                { id: 3, x: 75, y: 35, parents: [0], tier: 1 },
+                { id: 4, x: 15, y: 55, parents: [1], tier: 2 },
+                { id: 5, x: 35, y: 60, parents: [1, 2], tier: 2 },
+                { id: 6, x: 50, y: 65, parents: [2], tier: 2 },
+                { id: 7, x: 65, y: 60, parents: [2, 3], tier: 2 },
+                { id: 8, x: 85, y: 55, parents: [3], tier: 2 },
+                { id: 9, x: 10, y: 75, parents: [4], tier: 3 },
+                { id: 10, x: 25, y: 80, parents: [4, 5], tier: 3 },
+                { id: 11, x: 40, y: 85, parents: [5, 6], tier: 3 },
+                { id: 12, x: 60, y: 85, parents: [6, 7], tier: 3 },
+                { id: 13, x: 75, y: 80, parents: [7, 8], tier: 3 },
+                { id: 14, x: 90, y: 75, parents: [8], tier: 3 },
+            ];
+
+            const container = document.getElementById('network-container');
+            const svgContainer = document.getElementById('network-svg');
+            if (!container || !svgContainer) return;
+
+            networkData.forEach(node => {
+                if (node.parents) {
+                    node.parents.forEach(pId => {
+                        const p = networkData.find(n => n.id === pId);
+                        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+                        line.setAttribute('class', `network-line line-tier-${node.tier}`);
+                        line.setAttribute('x1', `${p.x}%`); line.setAttribute('y1', `${p.y}%`);
+                        line.setAttribute('x2', `${p.x}%`); line.setAttribute('y2', `${p.y}%`);
+                        line.setAttribute('data-target-x2', `${node.x}%`); line.setAttribute('data-target-y2', `${node.y}%`);
+                        line.setAttribute('stroke', '#94a3b8'); line.setAttribute('stroke-width', '2'); line.setAttribute('stroke-dasharray', '6 6');
+                        svgContainer.appendChild(line);
+                    });
+                }
+                const div = document.createElement('div');
+                div.className = `network-node cursor-pointer absolute -translate-x-1/2 -translate-y-1/2 node-${node.id} node-tier-${node.tier} z-10 scale-0`;
+                div.style.left = `${node.x}%`; div.style.top = `${node.y}%`;
+                const floatDelay = -(Math.random() * 4).toFixed(2);
+                div.innerHTML = node.isRoot ? `<div class="node-inner flex flex-col items-center justify-center relative scale-125 md:scale-150" style="animation-delay: ${floatDelay}s;"><span class="text-gray-900 font-bold tracking-tight text-center text-xl md:text-3xl whitespace-nowrap">© Start Up</span></div>` :
+                    `<div class="node-inner relative w-12 h-12 md:w-16 md:h-16 rounded-full bg-white p-1 shadow-xl" style="animation-delay: ${floatDelay}s;"><img src="https://i.pravatar.cc/150?img=${node.id + 10}" class="w-full h-full object-cover rounded-full" /></div>`;
+                container.appendChild(div);
+            });
+
+            const tl = gsap.timeline({ scrollTrigger: { trigger: "#network-container", start: "top 80%", end: "center 50%", scrub: 1 } });
+            tl.to(".node-tier-0", { scale: 1, duration: 0.6, ease: "back.out(1.5)" });
+            for (let t = 1; t <= 3; t++) {
+                tl.to(`.line-tier-${t}`, { attr: { x2: (i, el) => el.getAttribute('data-target-x2'), y2: (i, el) => el.getAttribute('data-target-y2') }, duration: 0.4, stagger: 0.05, ease: "power2.out" }, "-=0.1")
+                    .to(`.node-tier-${t}`, { scale: 1, duration: 0.5, stagger: 0.05, ease: "back.out(1.5)" }, "<0.2");
+            }
+        }
+
+        function initSolutionsAnimation() {
+            gsap.timeline({ scrollTrigger: { trigger: "#page-3", start: "top top", end: "+=250%", pin: true, scrub: 1 } })
+                .to({}, { duration: 0.2 })
+                .from(".solution-box", { x: "100vw", y: "100vh", rotation: 10, opacity: 0, duration: 1, stagger: 0.8, ease: "power2.out" });
+        }
+
+        function initPage4Animation() {
+            gsap.timeline({ scrollTrigger: { trigger: "#page-4", start: "top 75%", toggleActions: "play none none reverse" } })
+                .from(".page-4-item", { y: 60, opacity: 0, duration: 1, stagger: 0.2, ease: "power3.out" })
+                .from(".page-4-footer", { opacity: 0, duration: 1, ease: "power2.out" }, "-=0.4");
+        }
+
+        function initScrollEffects() {
+            ScrollTrigger.create({
+                trigger: "body",
+                start: "top -150px",
+                onEnter: () => {
+                    gsap.set(bubbleContainer, { visibility: "visible" });
+                    gsap.to(bubbleContainer, { scale: 1, duration: 0.4, ease: "back.out(1.7)" });
+                },
+                onLeaveBack: () => {
+                    if (!isMenuOpen) {
+                        gsap.to(bubbleContainer, {
+                            scale: 0, duration: 0.3, ease: "power2.in", onComplete: () => {
+                                if (!isMenuOpen) gsap.set(bubbleContainer, { visibility: "hidden" });
+                            }
+                        });
+                    }
+                }
+            });
+        }
+
+        let isMenuOpen = false;
+
+        function toggleMenu() {
+            if (!isMenuOpen) {
+                gsap.to(sidebar, { x: "0%", duration: 0.8, ease: "power4.out" });
+                gsap.to(overlay, { opacity: 1, pointerEvents: "all", duration: 0.5 });
+                gsap.set(bubbleContainer, { visibility: "visible" });
+                gsap.to(bubbleContainer, { scale: 1, duration: 0.4, ease: "back.out(1.7)" });
+                gsap.to(".menu-line:nth-child(1)", { y: 4, rotate: 45, duration: 0.3 });
+                gsap.to(".menu-line:nth-child(2)", { y: -4, rotate: -45, duration: 0.3 });
+                isMenuOpen = true;
+            } else {
+                closeMenu();
+            }
+        }
+
+        function closeMenu() {
+            gsap.to(sidebar, { x: "100%", duration: 0.6, ease: "power4.in" });
+            gsap.to(overlay, { opacity: 0, pointerEvents: "none", duration: 0.5 });
+            if (window.scrollY < 100) {
+                gsap.to(bubbleContainer, {
+                    scale: 0, duration: 0.3, ease: "power2.in", onComplete: () => {
+                        gsap.set(bubbleContainer, { visibility: "hidden" });
+                    }
+                });
+            }
+            gsap.to(".menu-line:nth-child(1)", { y: 0, rotate: 0, duration: 0.3 });
+            gsap.to(".menu-line:nth-child(2)", { y: 0, rotate: 0, duration: 0.3 });
+            isMenuOpen = false;
+        }
+
+        document.getElementById('menuToggle').addEventListener('click', toggleMenu);
+        document.getElementById('mobileMenuToggle').addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        window.onload = () => {
+            initBackgroundLines();
+            initMagneticEffect();
+            initCustomCursor();
+            initNetworkAnimation();
+            initSolutionsAnimation();
+            initPage4Animation();
+            initScrollEffects();
+
+            if (shouldShowPreloader()) {
+                runPreloader(() => {
+                    initPageAnimations();
+                });
+            } else {
+                skipPreloader();
+                initPageAnimations();
+            }
+        };
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>About Us | Start Up Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.34/dist/lenis.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;700&display=swap');
+        @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700;800;900&display=swap');
+
+        html,
+        body {
+            margin: 0;
+            overflow-x: hidden;
+            background-color: #f1f1f1;
+            font-family: 'Inter', sans-serif;
+            -webkit-font-smoothing: antialiased;
+            scrollbar-width: none;
+        }
+
+        html::-webkit-scrollbar,
+        body::-webkit-scrollbar {
+            display: none;
+        }
+
+        .cursor-dot {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 12px;
+            height: 12px;
+            background-color: white;
+            border-radius: 50%;
+            pointer-events: none;
+            z-index: 9999;
+            transform: translate(-50%, -50%);
+            mix-blend-mode: difference;
+            display: none;
+        }
+
+        @media (pointer: fine) {
+            .cursor-dot {
+                display: block;
+            }
+        }
+
+        .nav-container {
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 40px 5%;
+            font-size: 1.125rem;
+            font-weight: 400;
+        }
+
+        .magnetic-wrap {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px 30px;
+            cursor: pointer;
+            position: relative;
+        }
+
+        .nav-link,
+        .logo-link,
+        .sidebar-link-target {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            pointer-events: none;
+            transition: color 0.3s ease;
+            white-space: nowrap;
+        }
+
+        .nav-dot {
+            position: absolute;
+            bottom: -15px;
+            width: 6px;
+            height: 6px;
+            background-color: #141516;
+            border-radius: 50%;
+            transform: scale(0);
+            transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.5);
+        }
+
+        .sidebar .nav-dot {
+            background-color: white;
+            bottom: -10px;
+            width: 8px;
+            height: 8px;
+        }
+
+        .magnetic-wrap:hover .nav-dot {
+            transform: scale(1);
+        }
+
+        .bubble-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 150;
+            transform: scale(0);
+            visibility: hidden;
+        }
+
+        .menu-bubble {
+            width: 60px;
+            height: 60px;
+            background-color: #141516;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            pointer-events: none;
+            transition: background-color 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .menu-bubble {
+                width: 80px;
+                height: 80px;
+                gap: 6px;
+            }
+        }
+
+        .magnetic-wrap:hover .menu-bubble,
+        .magnetic-wrap:active .menu-bubble {
+            background-color: #FDE047;
+        }
+
+        .menu-line {
+            width: 24px;
+            height: 2px;
+            background-color: white;
+            transition: transform 0.3s ease, background-color 0.3s ease;
+        }
+
+        @media (min-width: 768px) {
+            .menu-line {
+                width: 30px;
+            }
+        }
+
+        .magnetic-wrap:hover .menu-line,
+        .magnetic-wrap:active .menu-line {
+            background-color: #141516;
+        }
+
+        .sidebar {
+            position: fixed;
+            top: 0;
+            right: 0;
+            width: 100%;
+            max-width: 400px;
+            height: 100vh;
+            background-color: #141516;
+            z-index: 140;
+            transform: translateX(100%);
+            padding: 80px 40px;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+        }
+
+        .sidebar-nav {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            align-items: flex-start;
+        }
+
+        .sidebar-link-target {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 300;
+        }
+
+        .sidebar-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 139;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.5s ease;
+        }
+
+        .font-cinzel {
+            font-family: 'Cinzel', serif;
+        }
+
+        .fade-in-section>* {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+    </style>
+</head>
+
+<body class="text-gray-900">
+    <div class="cursor-dot" id="cursorDot"></div>
+
+    <!-- Floating Menu Bubble -->
+    <div class="bubble-container" id="bubbleContainer">
+        <div class="magnetic-wrap" id="menuToggle">
+            <div class="menu-bubble">
+                <div class="menu-line"></div>
+                <div class="menu-line"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar & Overlay -->
+    <div class="sidebar-overlay" id="overlay"></div>
+    <div class="sidebar" id="sidebar">
+        <div>
+            <div class="flex justify-between items-center mb-8">
+                <p class="text-xs uppercase tracking-widest text-gray-500">Menu</p>
+            </div>
+            <nav class="sidebar-nav">
+                <div class="magnetic-wrap">
+                    <a href="index.html" class="sidebar-link-target"
+                        style="text-decoration: none; color: inherit;">Home <span class="nav-dot"></span></a>
+                </div>
+                <div class="magnetic-wrap">
+                    <a href="About.html" class="sidebar-link-target"
+                        style="text-decoration: none; color: inherit;">About <span class="nav-dot"></span></a>
+                </div>
+                <div class="magnetic-wrap">
+                    <a href="Login.html" class="sidebar-link-target"
+                        style="text-decoration: none; color: inherit;">Contact <span class="nav-dot"></span></a>
+                </div>
+            </nav>
+        </div>
+        <div>
+            <p class="text-xs uppercase tracking-widest text-gray-500 mb-4">Socials</p>
+            <div class="flex gap-4 text-sm font-light">
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">LinkedIn</span>
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">Instagram</span>
+                <span class="cursor-pointer hover:text-gray-400 transition-colors">Twitter</span>
+            </div>
+        </div>
+    </div>
+
+    <header class="nav-container relative z-50">
+        <div class="magnetic-wrap">
+            <a href="index.html" class="logo-link font-bold tracking-tight"
+                style="text-decoration: none; color: inherit;">© Start Up</a>
+        </div>
+        <nav class="hidden md:flex gap-10">
+            <div class="magnetic-wrap"><a href="index.html" class="nav-link">Home <span class="nav-dot"></span></a>
+            </div>
+            <div class="magnetic-wrap"><a href="About.html" class="nav-link">About <span class="nav-dot"
+                        style="transform: scale(1)"></span></a></div>
+            <div class="magnetic-wrap"><a href="Login.html" class="nav-link">Contact <span
+                        class="nav-dot"></span></a></div>
+        </nav>
+        <div class="magnetic-wrap flex md:hidden" id="mobileMenuToggle">
+            <a href="#" class="nav-link font-medium">Menu <span class="nav-dot"></span></a>
+        </div>
+    </header>
+
+    <main class="max-w-5xl mx-auto pt-20 pb-32 px-5 md:px-10 fade-in-section">
+        <h1 class="text-5xl md:text-8xl font-cinzel font-bold mb-16 md:mb-24 uppercase tracking-tight text-center">
+            About Us</h1>
+
+        <div
+            class="space-y-12 md:space-y-16 text-lg md:text-3xl font-light text-gray-600 leading-relaxed md:leading-snug max-w-4xl mx-auto">
+            <p class="text-gray-900 font-medium">
+                Modern insolvency proceedings generate thousands of court orders every year across different tribunals
+                and courts.
+            </p>
+            <p>
+                Finding relevant information inside these documents often requires manually searching multiple portals
+                and reading long PDF files.
+            </p>
+            <p>
+                Our platform simplifies this process by organizing court orders into structured, searchable case
+                information. Instead of spending hours reviewing documents, professionals can quickly access the details
+                that matter and stay informed about important developments.
+            </p>
+            <p>
+                From monitoring new proceedings to tracking specific companies, the platform provides a clear and
+                reliable way to follow insolvency cases across India's courts.
+            </p>
+        </div>
+    </main>
+
+    <footer
+        class="border-t border-gray-300 py-8 px-5 md:px-10 flex flex-col md:flex-row justify-between items-center text-gray-500 text-sm">
+        <p>© 2026 Start Up. All rights reserved.</p>
+        <div class="flex gap-6 mt-4 md:mt-0">
+            <a href="#" class="hover:text-gray-900 transition-colors">Privacy Policy</a>
+            <a href="#" class="hover:text-gray-900 transition-colors">Terms of Service</a>
+        </div>
+    </footer>
+
+    <script>
+        gsap.registerPlugin(ScrollTrigger);
+        const lenis = new Lenis({ duration: 1.4, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)) });
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+
+        const bubbleContainer = document.getElementById('bubbleContainer');
+        const sidebar = document.getElementById('sidebar');
+        const overlay = document.getElementById('overlay');
+
+        function initContentAnimation() {
+            gsap.to(".fade-in-section > *", {
+                opacity: 1, y: 0, duration: 1.2, stagger: 0.15, ease: "power3.out"
+            });
+        }
+
+        function initMagneticEffect() {
+            document.querySelectorAll('.magnetic-wrap').forEach((magnet) => {
+                const target = magnet.querySelector('.nav-link, .logo-link, .menu-bubble, .sidebar-link-target');
+                if (!target) return;
+                magnet.addEventListener('mousemove', (e) => {
+                    const b = magnet.getBoundingClientRect();
+                    const x = (e.clientX - (b.left + b.width / 2)) * 0.35;
+                    const y = (e.clientY - (b.top + b.height / 2)) * 0.35;
+                    gsap.to(target, { x, y, duration: 0.4, ease: "power2.out" });
+                });
+                magnet.addEventListener('mouseleave', () => {
+                    gsap.to(target, { x: 0, y: 0, duration: 1.2, ease: "elastic.out(1.2, 0.4)" });
+                });
+                // Forward clicks to child <a> tags (since pointer-events:none blocks them)
+                const link = magnet.querySelector('a');
+                if (link && link.getAttribute('href') && link.getAttribute('href') !== '#') {
+                    magnet.addEventListener('click', () => {
+                        window.location.href = link.getAttribute('href');
+                    });
+                }
+            });
+        }
+
+        function initCustomCursor() {
+            if (!window.matchMedia("(pointer: fine)").matches) return;
+            const cursorDot = document.getElementById('cursorDot');
+            let xTo = gsap.quickTo(cursorDot, "x", { duration: 0.8, ease: "elastic.out(1, 0.4)" }),
+                yTo = gsap.quickTo(cursorDot, "y", { duration: 0.8, ease: "elastic.out(1, 0.4)" });
+            window.addEventListener("mousemove", (e) => { xTo(e.clientX); yTo(e.clientY); });
+            document.querySelectorAll('a, button, .magnetic-wrap, .cursor-pointer').forEach(el => {
+                el.addEventListener('mouseenter', () => gsap.to(cursorDot, { scale: 2.5, backgroundColor: "#FDE047", mixBlendMode: "normal", duration: 0.3 }));
+                el.addEventListener('mouseleave', () => gsap.to(cursorDot, { scale: 1, backgroundColor: "white", mixBlendMode: "difference", duration: 0.3 }));
+            });
+        }
+
+        ScrollTrigger.create({
+            trigger: "body", start: "top -150px",
+            onEnter: () => { gsap.set(bubbleContainer, { visibility: "visible" }); gsap.to(bubbleContainer, { scale: 1, duration: 0.4, ease: "back.out(1.7)" }); },
+            onLeaveBack: () => { if (!isMenuOpen) gsap.to(bubbleContainer, { scale: 0, duration: 0.3, onComplete: () => gsap.set(bubbleContainer, { visibility: "hidden" }) }); }
+        });
+
+        let isMenuOpen = false;
+        function toggleMenu() {
+            if (!isMenuOpen) {
+                gsap.to(sidebar, { x: "0%", duration: 0.8, ease: "power4.out" });
+                gsap.to(overlay, { opacity: 1, pointerEvents: "all", duration: 0.5 });
+                gsap.set(bubbleContainer, { visibility: "visible" });
+                gsap.to(bubbleContainer, { scale: 1, duration: 0.4 });
+                gsap.to(".menu-line:nth-child(1)", { y: 4, rotate: 45, duration: 0.3 });
+                gsap.to(".menu-line:nth-child(2)", { y: -4, rotate: -45, duration: 0.3 });
+                isMenuOpen = true;
+            } else { closeMenu(); }
+        }
+
+        function closeMenu() {
+            gsap.to(sidebar, { x: "100%", duration: 0.6, ease: "power4.in" });
+            gsap.to(overlay, { opacity: 0, pointerEvents: "none", duration: 0.5 });
+            if (window.scrollY < 100) gsap.to(bubbleContainer, { scale: 0, duration: 0.3, onComplete: () => gsap.set(bubbleContainer, { visibility: "hidden" }) });
+            gsap.to(".menu-line:nth-child(1)", { y: 0, rotate: 0, duration: 0.3 });
+            gsap.to(".menu-line:nth-child(2)", { y: 0, rotate: 0, duration: 0.3 });
+            isMenuOpen = false;
+        }
+
+        document.getElementById('menuToggle').addEventListener('click', toggleMenu);
+        document.getElementById('mobileMenuToggle').addEventListener('click', toggleMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        window.onload = () => {
+            initMagneticEffect();
+            initCustomCursor();
+            initContentAnimation();
+            lenis.start();
+        };
+    </script>
+</body>
+
+</html>
